@@ -24,6 +24,7 @@ public class ExecuteModelCommand extends AbstractCommand implements IStateSpaceM
 	private static final String CONTINUE_AFTER_ERRORS = "continue_after_errors";
 	private static final String RETURN_TRACE = "return_trace";
 	private static final String TIMEOUT = "timeout";
+	private static final String REPORT_PROGRESS = "report_progress";
 
 	private final List<Transition> resultTrace = new ArrayList<>();
 	private final State startstate;
@@ -34,6 +35,11 @@ public class ExecuteModelCommand extends AbstractCommand implements IStateSpaceM
 	private final boolean continueAfterErrors;
 	private final boolean returnTrace;
 	private final Integer timeoutInMS;
+	private final ExecuteProgressListener progressListener;
+
+	public interface ExecuteProgressListener {
+		void progress(int nrOfExecutedSteps, String transitionName);
+	}
 
 	public enum ExecuteModelResult {
 		MAXIMUM_NR_OF_STEPS_REACHED, DEADLOCK, ERROR, INTERNAL_ERROR, TIME_OUT
@@ -46,12 +52,22 @@ public class ExecuteModelCommand extends AbstractCommand implements IStateSpaceM
 
 	public ExecuteModelCommand(final StateSpace statespace, final State startState, final int maxNrSteps,
 			final boolean continueAfterErrors, final boolean returnTrace, final Integer timeoutInMS) {
+		this(statespace, startState, maxNrSteps, continueAfterErrors, returnTrace, timeoutInMS, null);
+	}
+
+	/**
+	 * @param progressListener is notified after every step (or null)
+	 */
+	public ExecuteModelCommand(final StateSpace statespace, final State startState, final int maxNrSteps,
+			final boolean continueAfterErrors, final boolean returnTrace, final Integer timeoutInMS,
+			final ExecuteProgressListener progressListener) {
 		this.statespace = statespace;
 		this.startstate = startState;
 		this.maxNrSteps = maxNrSteps;
 		this.continueAfterErrors = continueAfterErrors;
 		this.returnTrace = returnTrace;
 		this.timeoutInMS = timeoutInMS;
+		this.progressListener = progressListener;
 	}
 
 	@Override
@@ -72,11 +88,23 @@ public class ExecuteModelCommand extends AbstractCommand implements IStateSpaceM
 			pout.printNumber(timeoutInMS);
 			pout.closeTerm();
 		}
+		if (progressListener != null) {
+			pout.printAtom(REPORT_PROGRESS);
+		}
 		pout.closeList();
 		pout.printVariable(TRANSITION_VARIABLE);
 		pout.printVariable(EXECUTED_STEPS_VARIABLE);
 		pout.printVariable(RESULT_VARIABLE);
 		pout.closeTerm();
+	}
+
+	@Override
+	public void processProgressResult(final PrologTerm progressInfo) {
+		if (progressListener != null && progressInfo.hasFunctor("executed", 2)) {
+			// executed(NrOfExecutedSteps,TransitionName)
+			progressListener.progress(BindingGenerator.getAInteger(progressInfo.getArgument(1)).intValueExact(),
+					progressInfo.getArgument(2).getFunctor());
+		}
 	}
 
 	@Override
