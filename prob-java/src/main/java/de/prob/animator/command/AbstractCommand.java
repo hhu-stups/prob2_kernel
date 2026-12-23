@@ -128,13 +128,14 @@ public abstract class AbstractCommand {
 	
 	/**
 	 * This code is called when the Prolog process sends a progress term
-	 * but hasn't finished computation yet
+	 * but hasn't finished computation yet.
+	 * By default, the progress information is ignored.
+	 * Commands that support it can override this method, e.g. to update a progress bar.
+	 *
+	 * @param progressInfo the command-specific progress information, i.e. the argument of the {@code progress/1} term
 	 */
-	public void processProgressResult(final PrologTerm progressInfo) {
-		// TODO
-	}
-	
-	
+	public void processProgressResult(final PrologTerm progressInfo) {}
+
 	/**
 	 * This code is called when the Prolog process sends a call_back term
 	 * but hasn't finished computation yet
