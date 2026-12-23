@@ -50,7 +50,7 @@ public class RulesCheckerTest {
 		StateSpace s = api.brules_load(DIR.resolve("RulesMachineExample.rmch").toString());
 		Trace trace = new Trace(s);
 		RulesChecker rulesChecker = new RulesChecker(trace);
-		rulesChecker.executeAllOperationsDirect((nrExecutedOperations, opName) -> {}, 1);
+		rulesChecker.executeAllOperationsDirect((nrExecutedOperations, opName) -> {}, false);
 		rulesChecker.getOperationStates().forEach((key, state) -> {
 			if ("RULE_BasedOnRuleWithViolations".equals(key.getName())) {
 				assertEquals(RuleStatus.NOT_CHECKED, state);
@@ -58,6 +58,15 @@ public class RulesCheckerTest {
 				assertTrue(state.isExecuted());
 			}
 		});
+		s.kill();
+	}
+
+	@Test
+	public void testExecuteAllOperationsDirectReturnTrace() throws IOException {
+		StateSpace s = api.brules_load(DIR.resolve("RulesMachineExample.rmch").toString());
+		RulesChecker rulesChecker = new RulesChecker(new Trace(s));
+		rulesChecker.executeAllOperationsDirect(null, true);
+		assertEquals(8, rulesChecker.getCurrentTrace().size()); // initialisation and 7 operations
 		s.kill();
 	}
 

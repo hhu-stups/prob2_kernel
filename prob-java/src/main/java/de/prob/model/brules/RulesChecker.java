@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -80,14 +79,22 @@ public final class RulesChecker {
 		nrExecutedOperations = 0;
 	}
 
+	@Deprecated
+	public void executeAllOperationsDirect(RulesCheckListener listener, int stepSize) {
+		executeAllOperationsDirect(listener, true);
+	}
+
 	/**
 	 * use direct 'execute' instead of 'animate' for faster execution of all rules.
+	 *
+	 * @param returnTrace whether the trace contains every operation; otherwise, ProB does not store the intermediate states
 	 */
-	public void executeAllOperationsDirect(RulesCheckListener listener, int stepSize) {
+	public void executeAllOperationsDirect(RulesCheckListener listener, boolean returnTrace) {
 		// TODO: consider using RulesMachineRun
 		stopwatch.reset();
 		stopwatch.start();
 		try {
+			int stepSize = 1; // first step separately: otherwise, ProB does not store a state for the constants
 			while (true) {
 				if (trace.getCurrentState().isExplored()) {
 					// if the state has already been explored, and we have a next transition: use this instead of computing a new one with execute_model
@@ -100,27 +107,31 @@ public final class RulesChecker {
 					continue;
 				}
 				ExecuteModelCommand executeModelCommand = new ExecuteModelCommand(trace.getStateSpace(),
-						trace.getCurrentState(), stepSize, true, true, null);
-				trace.getStateSpace().execute(executeModelCommand);
-				int nrSteps = executeModelCommand.getNumberOfStatesExecuted();
-				if (nrSteps < 1) {
+						trace.getCurrentState(), stepSize, true, returnTrace, null, (nrSteps, name) -> operationExecuted(listener, name));
+				try {
+					trace.getStateSpace().execute(executeModelCommand);
+				} finally { // also keep the previous results if an operation failed
+					trace = trace.addTransitions(executeModelCommand.getNewTransitions());
+				}
+				if (executeModelCommand.isDeadlocked()) {
 					break;
 				}
-				trace = trace.addTransitions(executeModelCommand.getNewTransitions());
 				// addTransitions does not keep this setting; exploring every state again would be very slow
 				trace.setExploreStateByDefault(false);
-				String transitionName = Optional.ofNullable(executeModelCommand.getSingleTransitionName()).orElse("");
-				if (isInitTransition(transitionName)) {
-					nrSteps--;
-				}
-				nrExecutedOperations += nrSteps;
-				if (listener != null) {
-					listener.progress(nrExecutedOperations, transitionName);
-				}
+				stepSize = Integer.MAX_VALUE;
 			}
 		} finally {
 			// also stop the stopwatch if the execution was interrupted or failed
 			stop();
+		}
+	}
+
+	private void operationExecuted(RulesCheckListener listener, String transitionName) {
+		if (!isInitTransition(transitionName)) {
+			nrExecutedOperations++;
+		}
+		if (listener != null) {
+			listener.progress(nrExecutedOperations, transitionName);
 		}
 	}
 
