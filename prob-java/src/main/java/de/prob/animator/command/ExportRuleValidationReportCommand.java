@@ -11,12 +11,18 @@ public class ExportRuleValidationReportCommand extends AbstractCommand {
 	private static final String PROLOG_COMMAND_NAME = "prob2_export_rule_report";
 	private final String stateId;
 	private final File file;
-	private final long checkTime; // is currently the only option
+	private final long checkTime;
+	private final boolean withVisualisation; // adds VisB visualisation to the HTML report
 
 	public ExportRuleValidationReportCommand(final String stateId, final File file, final long checkTime) {
+		this(stateId, file, checkTime, false);
+	}
+
+	public ExportRuleValidationReportCommand(final String stateId, final File file, final long checkTime, final boolean withVisualisation) {
 		this.stateId = stateId;
 		this.file = file;
 		this.checkTime = checkTime;
+		this.withVisualisation = withVisualisation;
 	}
 
 	@Override
@@ -28,6 +34,9 @@ public class ExportRuleValidationReportCommand extends AbstractCommand {
 		pto.openTerm("checktime");
 		pto.printNumber(checkTime);
 		pto.closeTerm();
+		if (withVisualisation) {
+			pto.printAtom("visb");
+		}
 		pto.closeList();
 		pto.closeTerm();
 	}

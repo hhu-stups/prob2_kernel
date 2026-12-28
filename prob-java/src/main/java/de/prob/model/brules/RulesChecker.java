@@ -307,8 +307,18 @@ public final class RulesChecker {
 	 * @param path if the file extension is .xml, report is saved as machine-readable XML, otherwise as interactive HTML
 	 */
 	public void saveValidationReport(final Path path) {
+		saveValidationReport(path, false);
+	}
+
+	/**
+	 * Save validation report with all rule results
+	 *
+	 * @param path if the file extension is .xml, report is saved as machine-readable XML, otherwise as interactive HTML
+	 * @param withVisualisation show the VisB visualisation of the machine in the HTML report
+	 */
+	public void saveValidationReport(final Path path, final boolean withVisualisation) {
 		trace.getStateSpace().execute(new ExportRuleValidationReportCommand(
-				trace.getCurrentState().getId(), path.toFile(), stopwatch.elapsed().toMillis()));
+				trace.getCurrentState().getId(), path.toFile(), stopwatch.elapsed().toMillis(), withVisualisation));
 	}
 
 }
