@@ -26,8 +26,8 @@ public class EnsureWdCommand extends AbstractCommand {
 
 		result = compoundTerm.getFunctor();
 		if (evalElement instanceof EventB) {
-			// probcli returns Unicode primes (Classical B syntax), which the Rodin parser doesn't support
-			result = result.replace('′', '\'');
+			// probcli returns Unicode primes or backquoted identifiers (Classical B syntax), which the Rodin parser doesn't support
+			result = result.replace('′', '\'').replace("`", "");
 		}
 
 	}

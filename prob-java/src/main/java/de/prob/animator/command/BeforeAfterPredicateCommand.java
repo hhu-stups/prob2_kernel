@@ -19,6 +19,13 @@ public class BeforeAfterPredicateCommand extends AbstractCommand {
 	private final OperationInfo.Type operationType;
 	private IEvalElement result = null;
 
+	/**
+	 * @deprecated The result is wrong for Classical B machines,
+	 *     because ProB returns the predicate in the syntax of the loaded model.
+	 *     Use {@link #BeforeAfterPredicateCommand(String, OperationInfo.Type)} instead
+	 *     and pass the type that matches the model.
+	 */
+	@Deprecated
 	public BeforeAfterPredicateCommand(final String operationName) {
 		// Default operation type is EventB due to historical reasons.
 		// Initially, only EventB constructs where returned. By using EventB as default,

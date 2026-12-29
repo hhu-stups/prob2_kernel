@@ -5,7 +5,9 @@ import java.net.URISyntaxException;
 import java.nio.file.Paths;
 
 import de.prob.animator.domainobjects.ClassicalB;
+import de.prob.animator.domainobjects.EvalElementType;
 import de.prob.animator.domainobjects.EventB;
+import de.prob.animator.domainobjects.IEvalElement;
 import de.prob.cli.CliTestCommon;
 import de.prob.scripting.Api;
 import de.prob.statespace.StateSpace;
@@ -42,28 +44,28 @@ class NQPrimePredicateCommandTest {
 	@Test
 	public void should_prime_var_greater_zero() {
 		String formula = "a>0";
-		String expected = "a′ > 0";
+		String expected = "`a'` > 0";
 		assertPriming(formula, expected);
 	}
 
 	@Test
 	public void should_prime_machine_var_greater_zero() {
 		String formula = "x>0";
-		String expected = "x′ > 0";
+		String expected = "`x'` > 0";
 		assertPriming(formula, expected);
 	}
 
 	@Test
 	public void should_prime_int_membership() {
 		String formula = "a:INTEGER";
-		String expected = "a′ : INTEGER";
+		String expected = "`a'` : INTEGER";
 		assertPriming(formula, expected);
 	}
 
 	@Test
 	public void should_prime_machine_var_int_membership() {
 		String formula = "x:INTEGER";
-		String expected = "x′ : INTEGER";
+		String expected = "`x'` : INTEGER";
 		assertPriming(formula, expected);
 	}
 
@@ -84,14 +86,14 @@ class NQPrimePredicateCommandTest {
 	@Test
 	public void should_prime_without_quantifier_nonmachine_var_gt_relation() {
 		String formula = "a>a-1";
-		String expected = "a′ > a′ - 1";
+		String expected = "`a'` > `a'` - 1";
 		assertPriming(formula, expected);
 	}
 
 	@Test
 	public void should_prime_gt_relation_with_machine_var_and_free_var() {
 		String formula = "x>y";
-		String expected = "x′ > y′";
+		String expected = "`x'` > `y'`";
 		assertPriming(formula, expected);
 	}
 
@@ -120,7 +122,7 @@ class NQPrimePredicateCommandTest {
 	@Test
 	public void should_prime_function_properly()  {
 		String formula = "f : INT +-> INT";
-		String expected = "f′ : INT +-> INT";
+		String expected = "`f'` : INT +-> INT";
 		assertPriming(formula, expected);
 	}
 
@@ -128,7 +130,7 @@ class NQPrimePredicateCommandTest {
 	@Test
 	public void should_prime_non_machinevar_function_properly()  {
 		String formula = "g : INT +-> INT";
-		String expected = "g′ : INT +-> INT";
+		String expected = "`g'` : INT +-> INT";
 		assertPriming(formula, expected);
 	}
 
@@ -155,9 +157,10 @@ class NQPrimePredicateCommandTest {
 
 		PrimePredicateCommand cmd = new PrimePredicateCommand(pred);
 		stateSpace.execute(cmd);
-		String actual = cmd.getPrimedPredicate().getCode();
+		IEvalElement actual = cmd.getPrimedPredicate();
 
-		assertEquals(expected, actual);
+		assertEquals(expected, actual.getCode());
+		assertEquals(EvalElementType.PREDICATE, actual.getKind());
 	}
 
 }

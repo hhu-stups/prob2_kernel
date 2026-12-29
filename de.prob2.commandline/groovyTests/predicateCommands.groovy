@@ -2,8 +2,9 @@ import java.nio.file.Paths
 
 import de.prob.animator.command.BeforeAfterPredicateCommand
 import de.prob.animator.command.PrimePredicateCommand
+import de.prob.animator.domainobjects.EvalElementType
 import de.prob.animator.domainobjects.EventB
-import de.prob.model.classicalb.ClassicalBMachine
+import de.prob.statespace.OperationInfo
 
 final s = api.b_load(Paths.get(dir, "machines", "scheduler.mch").toString())
 
@@ -12,14 +13,13 @@ final cmd1 = new PrimePredicateCommand(pred)
 s.execute(cmd1)
 
 assert cmd1.primedPredicate != null
-assert cmd1.primedPredicate.code == "#(`x'`,`y'`).(`x'` = 5 & `y'` = 7)"
+assert cmd1.primedPredicate.code == "#(x',y').(x' = 5 & y' = 7)"
 
-final model = s.mainComponent as ClassicalBMachine
-
-final cmd2 = new BeforeAfterPredicateCommand("swap")
+final cmd2 = new BeforeAfterPredicateCommand("swap", OperationInfo.Type.CLASSICAL_B)
 s.execute(cmd2)
 
 assert cmd2.beforeAfterPredicate != null
 assert cmd2.beforeAfterPredicate.code == "active /= {} & (`waiting'` = waiting \\/ active & ((ready = {} => `active'` = {} & `ready'` = ready) & (not(ready = {}) => #pp.(pp : ready & (`active'` = {pp} & `ready'` = ready - {pp})))))"
+assert cmd2.beforeAfterPredicate.kind == EvalElementType.PREDICATE
 
 "predicate commands work"

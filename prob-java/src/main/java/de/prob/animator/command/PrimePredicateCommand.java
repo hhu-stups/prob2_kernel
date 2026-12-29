@@ -30,8 +30,8 @@ public class PrimePredicateCommand extends AbstractCommand {
 		CompoundPrologTerm compoundTerm = BindingGenerator.getCompoundTerm(bindings.get(PRIMED_PREDICATE_VARIABLE), 0);
 		String code = compoundTerm.getFunctor();
 		if (evalElement instanceof EventB) {
-			// probcli returns Unicode primes (Classical B syntax), which the Rodin parser doesn't support
-			result = new EventB(code.replace('′', '\''));
+			// probcli returns Unicode primes or backquoted identifiers (Classical B syntax), which the Rodin parser doesn't support
+			result = new EventB(code.replace('′', '\'').replace("`", ""));
 		} else {
 			result = new ClassicalB(code);
 		}
