@@ -37,22 +37,22 @@ dependencies {
 	api("de.hhu.stups:value-translator:0.2.2") // MIT License
 
 	// Logging
-	api("org.slf4j:slf4j-api:2.0.18") // MIT License
+	api("org.slf4j:slf4j-api:2.0.20") // MIT License
 
 	// Misc dependencies
 	implementation("com.github.krukow:clj-ds:0.0.4") // Eclipse Public License 1.0
-	implementation("com.google.guava:guava:33.7.1-jre") // Apache License 2.0
+	implementation("com.google.guava:guava:33.8.0-jre") // Apache License 2.0
 	api("com.google.inject:guice:7.0.0") // Apache License 2.0
 
-	api(platform("com.fasterxml.jackson:jackson-bom:2.22.2"))
+	api(platform("com.fasterxml.jackson:jackson-bom:2.23.1"))
 	api("com.fasterxml.jackson.core:jackson-databind")
 	api("com.fasterxml.jackson.module:jackson-module-parameter-names")
 	api("com.fasterxml.jackson.datatype:jackson-datatype-jsr310")
 	api("com.fasterxml.jackson.datatype:jackson-datatype-jdk8")
 
 	// Test dependencies
-	testImplementation("ch.qos.logback:logback-classic:1.6.3") // Eclipse Public License 1.0
-	testImplementation(platform("org.junit:junit-bom:5.14.4"))
+	testImplementation("ch.qos.logback:logback-classic:1.6.10") // Eclipse Public License 1.0
+	testImplementation(platform("org.junit:junit-bom:5.14.5"))
 	testImplementation("org.junit.jupiter:junit-jupiter")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
